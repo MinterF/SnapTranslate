@@ -21,12 +21,11 @@ from PyQt5.QtGui import QFont, QPainter, QColor, QPen, QKeySequence
 # ==========================================
 # Динамический путь к Tesseract OCR
 # ==========================================
-# Проверяем, запущена ли программа как .exe или как скрипт .py
 if getattr(sys, 'frozen', False):
-    # Если это скомпилированный .exe, берем папку, где лежит сам .exe
+   
     base_path = os.path.dirname(sys.executable)
 else:
-    # Если это скрипт, берем папку, где лежит main.py
+    
     base_path = os.path.dirname(os.path.abspath(__file__))
 
 # Программа будет искать Tesseract в папке рядом с собой
