@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# === Личные файлы SnapOmniTranslate ===
+# База данных истории и настройки
+history.db
+config.json
+
+# Временные скриншоты
+temp_snippet.png
+
