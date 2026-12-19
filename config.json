@@ -1,0 +1,14 @@
+{
+    "capture_hotkey": "f1",
+    "close_hotkey": "esc",
+    "ocr_preprocess": true,
+    "ocr_upscale": true,
+    "ocr_auto_invert": true,
+    "ocr_contrast": 1.25,
+    "apply_glossary": true,
+    "request_timeout": 8,
+    "theme": "dark",
+    "source_lang": "Автоопределение",
+    "target_lang": "Русский",
+    "overlay_font_size": 14
+}
