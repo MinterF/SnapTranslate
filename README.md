@@ -1,2 +1,70 @@
-# SnapTranslate
-A powerful, flexible screen region translator for PC. Capture any part of your screen instantly via hotkeys, translate text on-the-fly with live-tracking mode, and manage your translation history seamlessly.
+# Экранный Переводчик (ScreenTranslatorVKR) v2.1.0
+
+Настольное приложение для Windows, предназначенное для распознавания и перевода текста с произвольной области экрана или изображений с диска. Распознавание выполняется локально на CPU движком Tesseract 5 (LSTM), перевод — через Google Translate NMT API с автоматическим резервным каналом `deep-translator` и постобработкой по терминологическому глоссарию.
+
+## Основные возможности
+
+- Захват произвольной прямоугольной области экрана по глобальной горячей клавише (`F1`), поддержка нескольких мониторов и HighDPI.
+- Перевод готовых изображений (`.png`, `.jpg`, `.bmp`, `.webp`) с диска и сохранение результата в `.txt`.
+- Предобработка изображений перед OCR (увеличение `LANCZOS x2` для мелкого текста, усиление контраста, автоинверсия тёмного фона).
+- Плавающее окно-оверлей с отображением времени OCR/перевода и уверенности распознавания, перетаскиванием, изменением размера, сохранением исходного фрагмента в PNG и добавлением в избранное.
+- Асинхронный конвейер (`TranslationWorker` на базе `QThread`), не блокирующий интерфейс во время обработки.
+- Ролевая модель доступа (3 роли: `admin`, `linguist`, `user`), хеширование паролей `PBKDF2-HMAC-SHA256` (120 000 итераций, случайная соль) и журнал аудита действий.
+- Редактируемый терминологический глоссарий с категориями, режимом чтения для базовой роли, импортом и экспортом CSV.
+- История переводов с поиском, фильтрацией, примечаниями, флагами избранного/проверки и тегами (связь M:N).
+- Экспорт отчётов истории и глоссария в `.docx` (Word) и `.xlsx` (Excel) со сводной статистикой.
+- Переключаемые тёмная (графитово-бирюзовая) и светлая темы QSS, настройки горячих клавиш и параметров предобработки.
+
+## Стек и архитектура
+
+- Python 3.11, PyQt5, Pillow, `pytesseract`, `deep-translator`, `keyboard`, `python-docx`, `openpyxl`, SQLite 3.
+- 34 файла `.py` (`5 755` физических / `3 098` логических строк кода по `tokenize.NEWLINE`), 15 оконных и диалоговых форм.
+- 4-слойная модульная структура:
+  - `main.py` — точка входа, `AppUserModelID`, цикл входа и смены пользователя;
+  - `app/` — конфигурация, константы, модели (`10` dataclass), `DatabaseManager`, `security.py`, `pipeline.py`;
+  - `app/ocr/` — предобработка Pillow и обёртка `TesseractOCREngine`;
+  - `app/translators/` — клиент Google Translate NMT с fallback и подстановка терминов глоссария;
+  - `app/exporters/` — генераторы `.docx` и `.xlsx`;
+  - `app/ui/` — 15 форм PyQt5 и `themes.py`.
+
+## База данных SQLite 3 (`translator_vkr.db`)
+
+Используются `PRAGMA foreign_keys = ON`, параметризованные запросы, **10 нормализованных таблиц** и **5 явных индексов**:
+
+- базовые таблицы: `roles`, `users`, `translations`, `glossary`, `audit_log`;
+- справочники и связи: `languages`, `glossary_categories`, `translation_tags`, `translation_tag_links`, `user_settings`;
+- индексы: `idx_translations_user`, `idx_glossary_pair`, `idx_audit_created`, `idx_tag_links_tag`, `idx_user_settings_user`.
+
+## Быстрый запуск (портативная сборка)
+
+1. Перейдите в раздел [Releases (`v2.1.0`)](https://github.com/MinterF/SnapTranslate/releases/tag/v2.1.0).
+2. Скачайте все 3 архива:
+   - `ScreenTranslatorVKR-v2.1.0-app.zip` (49,32 МБ)
+   - `Tesseract-OCR-part1.zip` (29,07 МБ)
+   - `Tesseract-OCR-part2.zip` (28,34 МБ)
+3. Распакуйте все 3 архива **в одну и ту же папку**, чтобы внутри `ScreenTranslatorVKR\` оказались `ScreenTranslatorVKR.exe` и объединённая папка `Tesseract-OCR\`.
+4. Запустите `ScreenTranslatorVKR\ScreenTranslatorVKR.exe`.
+
+## Запуск из исходного кода
+
+```powershell
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Для работы OCR требуется каталог `Tesseract-OCR\` (или установленный в системе Tesseract 5 с языковыми пакетами `eng`, `rus` и др. в `tessdata`).
+
+## Учётные записи по умолчанию
+
+Полный список прав также находится в файле `CREDENTIALS.txt`:
+
+| Роль | Логин | Пароль |
+| --- | --- | --- |
+| Администратор | `admin` | `Admin123!` |
+| Лингвист-редактор | `linguist` | `Linguist123!` |
+| Пользователь | `user` | `User123!` |
+
+## Автор
+
+Мирнов Денис Петрович, ЧОУВО «Московский университет им. С.Ю. Витте» (направление 09.03.03 «Прикладная информатика»).
+Лицензия: MIT (`LICENSE`).
